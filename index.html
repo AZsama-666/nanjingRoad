@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>南京路大屏 C 端产品化 Demo</title>
+    <title>玛薯宇宙</title>
     <style>
         * {
             margin: 0;
@@ -113,6 +113,37 @@
             margin-bottom: 50px;
             opacity: 0.9;
             font-weight: 300;
+        }
+        
+        /* 宣传语滚屏效果 */
+        .tagline-carousel {
+            position: relative;
+            height: 60px;
+            margin: 30px 0 50px;
+            overflow: hidden;
+        }
+        
+        .tagline-item {
+            position: absolute;
+            width: 100%;
+            text-align: center;
+            font-size: 24px;
+            font-weight: 300;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            letter-spacing: 2px;
+            text-shadow: 0 2px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .tagline-item.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .tagline-item.exit {
+            opacity: 0;
+            transform: translateY(-30px);
         }
         
         .cta-btn {
@@ -1144,9 +1175,29 @@
     <div class="container">
         <!-- 首页 Hero -->
         <div class="hero" id="heroSection">
-            <h1>南京路大屏</h1>
-            <h2>C 端产品化 Demo</h2>
-            <p>在南京路的中心，见证每一个值得铭记的瞬间</p>
+            <h1>玛薯宇宙</h1>
+            <div class="tagline-carousel" id="taglineCarousel">
+                <div class="tagline-item active">把瞬间交给这条街</div>
+                <div class="tagline-item">让心意有个出场</div>
+                <div class="tagline-item">城市灯光，为你留一刻</div>
+                <div class="tagline-item">把情绪投进夜色里</div>
+                <div class="tagline-item">让故事在街头发光</div>
+                <div class="tagline-item">你的表达，值得登场</div>
+                <div class="tagline-item">把日常变成高光</div>
+                <div class="tagline-item">把勇敢写进霓虹</div>
+                <div class="tagline-item">让热爱被城市看见</div>
+                <div class="tagline-item">把浪漫放大到整条路</div>
+                <div class="tagline-item">把好玩留在这一刻</div>
+                <div class="tagline-item">让名字在光里出现</div>
+                <div class="tagline-item">让心跳跟着光走</div>
+                <div class="tagline-item">把心情点亮成风景</div>
+                <div class="tagline-item">把一句话变成场面</div>
+                <div class="tagline-item">把城市当作你的舞台</div>
+                <div class="tagline-item">让每次点击都有回声</div>
+                <div class="tagline-item">把灵感投放到街上</div>
+                <div class="tagline-item">把告白交给霓虹</div>
+                <div class="tagline-item">让今晚更像一件作品</div>
+            </div>
             <button class="cta-btn" onclick="document.getElementById('mainSections').scrollIntoView({ behavior: 'smooth' })"><span>开始体验 →</span></button>
         </div>
 
@@ -2228,10 +2279,55 @@
             alert('流程图功能将在下一阶段实现，功能ID: ' + pathId);
         }
 
+        // 宣传语滚屏效果
+        function initTaglineCarousel() {
+            const items = document.querySelectorAll('.tagline-item');
+            if (items.length === 0) return;
+            
+            let currentIndex = 0;
+            
+            function showNext() {
+                if (items.length === 0) return;
+                
+                // 移除当前active，添加exit动画
+                const currentItem = items[currentIndex];
+                if (currentItem) {
+                    currentItem.classList.remove('active');
+                    currentItem.classList.add('exit');
+                }
+                
+                // 计算下一个索引
+                currentIndex = (currentIndex + 1) % items.length;
+                
+                // 延迟后显示下一个，确保动画流畅
+                setTimeout(() => {
+                    // 重置所有item状态
+                    items.forEach(item => {
+                        item.classList.remove('active', 'exit');
+                    });
+                    
+                    // 显示下一个
+                    const nextItem = items[currentIndex];
+                    if (nextItem) {
+                        nextItem.classList.add('active');
+                    }
+                }, 400);
+            }
+            
+            // 初始化显示第一个
+            if (items[0]) {
+                items[0].classList.add('active');
+            }
+            
+            // 每3秒切换一次
+            setInterval(showNext, 3000);
+        }
+        
         // 页面加载时初始化
         init();
         initFunPage();
         initHome();
+        initTaglineCarousel();
     </script>
 </body>
 </html>
