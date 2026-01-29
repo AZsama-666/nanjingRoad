@@ -1,0 +1,195 @@
+.countdown-modal {
+  background: white;
+  border-radius: 12px;
+  padding: 30px;
+  max-width: 500px;
+  width: 90%;
+  position: relative;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.countdown-modal h2 {
+  font-size: 22px;
+  color: #1a1a1a;
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 25px;
+}
+
+.countdown-display {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 12px;
+  padding: 30px;
+  text-align: center;
+  margin-bottom: 20px;
+  color: white;
+}
+
+.time-display {
+  margin-bottom: 20px;
+}
+
+.time-label {
+  font-size: 16px;
+  opacity: 0.9;
+  margin-bottom: 10px;
+}
+
+.time-value {
+  font-size: 48px;
+  font-weight: bold;
+  font-family: 'Courier New', monospace;
+  letter-spacing: 2px;
+}
+
+.next-play {
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.3);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+
+.next-play .label {
+  font-size: 14px;
+  opacity: 0.9;
+}
+
+.next-play .value {
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.reminder-banner {
+  background: #fff7e6;
+  border: 2px solid #faad14;
+  border-radius: 8px;
+  padding: 15px;
+  text-align: center;
+  margin-bottom: 20px;
+  color: #fa8c16;
+  font-weight: 500;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+
+.play-complete {
+  background: #f6ffed;
+  border: 2px solid #b7eb8f;
+  border-radius: 8px;
+  padding: 25px;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.complete-icon {
+  font-size: 48px;
+  margin-bottom: 10px;
+}
+
+.play-complete h3 {
+  font-size: 20px;
+  color: #52c41a;
+  margin-bottom: 8px;
+}
+
+.play-complete p {
+  font-size: 16px;
+  color: #333;
+}
+
+.action-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.reminder-btn,
+.receipt-btn {
+  padding: 14px 24px;
+  border: none;
+  border-radius: 6px;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.reminder-btn {
+  background: #1890ff;
+  color: white;
+}
+
+.reminder-btn:hover:not(:disabled) {
+  background: #40a9ff;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(24, 144, 255, 0.3);
+}
+
+.reminder-btn:disabled {
+  background: #d9d9d9;
+  color: #999;
+  cursor: not-allowed;
+}
+
+.receipt-btn {
+  background: #52c41a;
+  color: white;
+}
+
+.receipt-btn:hover:not(:disabled) {
+  background: #73d13d;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(82, 196, 26, 0.3);
+}
+
+.receipt-btn:disabled {
+  background: #d9d9d9;
+  color: #999;
+  cursor: not-allowed;
+}
+
+.info-section {
+  padding-top: 20px;
+  border-top: 1px solid #eee;
+}
+
+.info-section h4 {
+  font-size: 14px;
+  color: #333;
+  margin-bottom: 10px;
+}
+
+.info-section ul {
+  list-style: none;
+  padding-left: 0;
+}
+
+.info-section li {
+  font-size: 14px;
+  color: #666;
+  padding: 6px 0;
+  padding-left: 20px;
+  position: relative;
+}
+
+.info-section li:before {
+  content: '•';
+  position: absolute;
+  left: 0;
+  color: #1890ff;
+}

@@ -1,0 +1,2237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>南京路大屏 C 端产品化 Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Hero 区域 - 潮玩风格 */
+        .hero {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 100px 20px;
+            text-align: center;
+            margin: 40px 20px 60px;
+            border-radius: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .hero h1 {
+            font-size: 72px;
+            font-weight: 900;
+            margin-bottom: 15px;
+            text-shadow: 0 0 30px rgba(255, 255, 255, 0.5),
+                         0 0 60px rgba(255, 255, 255, 0.3);
+            letter-spacing: 2px;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        
+        @keyframes glow {
+            from { text-shadow: 0 0 30px rgba(255, 255, 255, 0.5), 0 0 60px rgba(255, 255, 255, 0.3); }
+            to { text-shadow: 0 0 40px rgba(255, 255, 255, 0.8), 0 0 80px rgba(255, 255, 255, 0.5); }
+        }
+        
+        .hero h2 {
+            font-size: 36px;
+            font-weight: 300;
+            margin-bottom: 25px;
+            opacity: 0.95;
+            letter-spacing: 1px;
+        }
+        
+        .hero p {
+            font-size: 22px;
+            margin-bottom: 50px;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+        
+        .cta-btn {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.4);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            letter-spacing: 1px;
+        }
+        
+        .cta-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        
+        .cta-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+        
+        .cta-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(255, 107, 107, 0.6);
+        }
+        
+        .cta-btn span {
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* 状态卡片 - 潮玩风格 */
+        .status-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 25px;
+            padding: 40px;
+            margin: 0 20px 40px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .status-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            animation: shine 3s infinite;
+        }
+        
+        @keyframes shine {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+        
+        .status-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+        
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 25px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s;
+        }
+        
+        .status-item:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .status-icon {
+            font-size: 48px;
+            filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.5));
+        }
+        
+        .status-value {
+            font-size: 36px;
+            font-weight: 900;
+            color: white;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .status-item .label {
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 500;
+        }
+        
+        /* 入口卡片 */
+        .main-sections {
+            margin: 0 20px 60px;
+        }
+        
+        .section-block {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 30px;
+            padding: 50px;
+            margin-bottom: 60px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .section-block::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            animation: shine 4s infinite;
+        }
+        
+        .entrances {
+            margin: 0 20px 40px;
+        }
+        
+        .section-title {
+            font-size: 42px;
+            margin-bottom: 40px;
+            text-align: center;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-shadow: 0 2px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .entrance-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin: 0 auto;
+            max-width: 1400px;
+        }
+        
+        @media (max-width: 1200px) {
+            .entrance-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .entrance-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .entrance-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 25px;
+            padding: 40px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            color: white;
+        }
+        
+        .entrance-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+        
+        .entrance-card:hover::before {
+            opacity: 1;
+        }
+        
+        .entrance-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3),
+                        0 0 40px rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.6);
+        }
+        
+        .entrance-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            display: block;
+            filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.5));
+            transition: transform 0.4s;
+        }
+        
+        .entrance-card:hover .entrance-icon {
+            transform: scale(1.2) rotate(5deg);
+        }
+        
+        .entrance-card h3 {
+            color: white;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .entrance-card p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        
+        .entrance-card .core-mech {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 13px;
+            color: white;
+            display: inline-block;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        /* 路径展示区域 */
+        .paths-section {
+            margin: 0 20px 40px;
+            display: none;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .paths-section.active {
+            display: block;
+        }
+        
+        .paths-section .section-title {
+            color: white;
+            text-shadow: 0 2px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* 现场点亮页面 - 潮玩风格 */
+        .lightup-page {
+            display: none;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .lightup-page.active {
+            display: block;
+        }
+        
+        .lightup-page .back-btn {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .lightup-page .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateX(-5px);
+        }
+        
+        /* 趣味玩法页面 - 潮玩风格 */
+        .fun-page {
+            display: none;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .fun-page.active {
+            display: block;
+        }
+        
+        .fun-page .back-btn {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .fun-page .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateX(-5px);
+        }
+        
+        .mode-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e8e8e8;
+        }
+        
+        .mode-tab {
+            padding: 14px 28px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.7);
+            transition: all 0.3s;
+            border-radius: 15px 15px 0 0;
+        }
+        
+        .mode-tab.active {
+            color: white;
+            background: rgba(255, 255, 255, 0.2);
+            border-bottom-color: #ff6b6b;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+        
+        .fun-kpi-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .fun-kpi-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+        }
+        
+        .fun-kpi-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+        }
+        
+        .fun-kpi-card .title {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+        
+        .fun-kpi-card .value {
+            font-size: 28px;
+            font-weight: 900;
+            color: white;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .reward-panel {
+            background: rgba(246, 255, 237, 0.3);
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(183, 235, 143, 0.5);
+            border-radius: 25px;
+            padding: 40px;
+            margin-bottom: 30px;
+            display: none;
+            text-align: center;
+            color: white;
+        }
+        
+        .reward-panel.active {
+            display: block;
+        }
+        
+        .reward-panel h2 {
+            color: white;
+            font-weight: 800;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .reward-panel p {
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .reward-panel strong {
+            color: white;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+        
+        .order-bridge-panel {
+            background: rgba(230, 247, 255, 0.3);
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(145, 213, 255, 0.5);
+            border-radius: 25px;
+            padding: 40px;
+            margin-bottom: 30px;
+            display: none;
+            color: white;
+        }
+        
+        .order-bridge-panel.active {
+            display: block;
+        }
+        
+        .order-bridge-panel h2 {
+            color: white;
+            font-weight: 800;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .order-bridge-kpi {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .order-bridge-kpi .kpi-item {
+            text-align: center;
+        }
+        
+        .order-bridge-kpi .kpi-label {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        .order-bridge-kpi .kpi-value {
+            font-size: 28px;
+            font-weight: 900;
+            color: white;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .clue-card {
+            background: rgba(255, 247, 230, 0.3);
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(255, 213, 145, 0.5);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+        }
+        
+        .clue-card h3 {
+            margin-bottom: 15px;
+            color: white;
+            font-weight: 700;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .clue-card p {
+            color: rgba(255, 255, 255, 0.9);
+            line-height: 1.6;
+        }
+        
+        .lightup-title-bar {
+            text-align: center;
+            margin-bottom: 40px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 25px;
+            padding: 40px;
+            color: white;
+        }
+        
+        .lightup-title-bar h1 {
+            font-size: 48px;
+            color: white;
+            margin-bottom: 15px;
+            font-weight: 900;
+            text-shadow: 0 2px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .lightup-title-bar .subtitle {
+            font-size: 20px;
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .kpi-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .kpi-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+        }
+        
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+        
+        .kpi-card .title {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+        
+        .kpi-card .value {
+            font-size: 36px;
+            font-weight: 900;
+            color: white;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .kpi-card .desc {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .kpi-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .kpi-action-btn {
+            padding: 10px 20px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+            color: white;
+            font-weight: 500;
+        }
+        
+        .kpi-action-btn:hover {
+            border-color: rgba(255, 255, 255, 0.6);
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.05);
+        }
+        
+        .kpi-action-btn.active {
+            background: rgba(255, 255, 255, 0.4);
+            border-color: rgba(255, 255, 255, 0.8);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+        }
+        
+        .primary-actions {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 40px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .primary-btn {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
+            border: none;
+            padding: 16px 36px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.4);
+            transition: all 0.3s;
+            letter-spacing: 1px;
+        }
+        
+        .primary-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(255, 107, 107, 0.6);
+        }
+        
+        .secondary-btn {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            padding: 14px 32px;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .secondary-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.6);
+            transform: translateY(-2px);
+        }
+        
+        .play-mode-gallery {
+            margin-bottom: 40px;
+        }
+        
+        .play-mode-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+        
+        .play-mode-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            padding: 30px;
+            cursor: pointer;
+            transition: all 0.4s;
+            color: white;
+        }
+        
+        .play-mode-card:hover {
+            border-color: rgba(255, 255, 255, 0.6);
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+            background: rgba(255, 255, 255, 0.25);
+        }
+        
+        .play-mode-card h3 {
+            color: white;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+        
+        .play-mode-card p {
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .play-mode-card h3 {
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+        
+        .play-mode-card p {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 15px;
+        }
+        
+        .three-step-guide {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 25px;
+            padding: 40px;
+            margin-bottom: 40px;
+            color: white;
+        }
+        
+        .three-step-guide h3 {
+            margin-bottom: 30px;
+            color: white;
+            font-weight: 800;
+            font-size: 24px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .three-step-guide p {
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .steps {
+            display: flex;
+            gap: 30px;
+            justify-content: space-around;
+            flex-wrap: wrap;
+        }
+        
+        .step-item {
+            flex: 1;
+            min-width: 150px;
+            text-align: center;
+            color: white;
+        }
+        
+        .step-number {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            font-weight: 900;
+            font-size: 20px;
+            box-shadow: 0 5px 20px rgba(255, 107, 107, 0.4);
+            transition: all 0.3s;
+        }
+        
+        .step-item:hover .step-number {
+            transform: scale(1.1) rotate(5deg);
+            box-shadow: 0 8px 30px rgba(255, 107, 107, 0.6);
+        }
+        
+        .create-panel {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 25px;
+            padding: 40px;
+            margin-bottom: 30px;
+            display: none;
+            color: white;
+        }
+        
+        .create-panel.active {
+            display: block;
+        }
+        
+        .create-panel h2 {
+            color: white;
+            font-weight: 800;
+            margin-bottom: 25px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .create-panel label {
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 600;
+        }
+        
+        .create-panel input,
+        .create-panel textarea,
+        .create-panel select {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            border-radius: 15px;
+        }
+        
+        .create-panel input::placeholder,
+        .create-panel textarea::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .queue-panel {
+            background: rgba(246, 255, 237, 0.3);
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(183, 235, 143, 0.5);
+            border-radius: 25px;
+            padding: 40px;
+            margin-bottom: 30px;
+            display: none;
+            color: white;
+        }
+        
+        .queue-panel.active {
+            display: block;
+        }
+        
+        .queue-panel h2 {
+            color: white;
+            font-weight: 800;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .countdown {
+            font-size: 64px;
+            font-weight: 900;
+            color: white;
+            text-align: center;
+            margin: 30px 0;
+            text-shadow: 0 0 30px rgba(255, 255, 255, 0.8),
+                         0 0 60px rgba(82, 196, 26, 0.6);
+            font-family: 'Courier New', monospace;
+            letter-spacing: 4px;
+        }
+        
+        .proof-panel {
+            background: rgba(230, 247, 255, 0.3);
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(145, 213, 255, 0.5);
+            border-radius: 25px;
+            padding: 40px;
+            margin-bottom: 30px;
+            display: none;
+            color: white;
+        }
+        
+        .proof-panel.active {
+            display: block;
+        }
+        
+        .proof-panel h2 {
+            color: white;
+            font-weight: 800;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .proof-panel p {
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .proof-panel strong {
+            color: white;
+        }
+        
+        .policy-accordion {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 25px;
+            padding: 30px;
+            margin-bottom: 30px;
+            color: white;
+        }
+        
+        .accordion-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            font-weight: 700;
+            color: white;
+            font-size: 18px;
+            transition: all 0.3s;
+        }
+        
+        .accordion-header:hover {
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
+        .accordion-content {
+            display: none;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.3);
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .accordion-content.active {
+            display: block;
+        }
+        
+        .accordion-content h4 {
+            color: white;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .modal-overlay.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(30px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 25px;
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .modal-header h3 {
+            font-weight: 800;
+            color: #1a1a1a;
+        }
+        
+        .close-btn {
+            background: rgba(0, 0, 0, 0.1);
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #666;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        
+        .close-btn:hover {
+            background: rgba(0, 0, 0, 0.2);
+            transform: rotate(90deg);
+        }
+        
+        .path-list {
+            display: grid;
+            gap: 20px;
+        }
+        
+        .path-item {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            padding: 30px;
+            cursor: pointer;
+            transition: all 0.4s;
+            color: white;
+        }
+        
+        .path-item:hover {
+            border-color: rgba(255, 255, 255, 0.6);
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+            background: rgba(255, 255, 255, 0.25);
+        }
+        
+        .path-item h3 {
+            color: white;
+            font-weight: 700;
+            margin-bottom: 12px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .path-item p {
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .back-btn {
+            background: #f0f0f0;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 首页 Hero -->
+        <div class="hero" id="heroSection">
+            <h1>南京路大屏</h1>
+            <h2>C 端产品化 Demo</h2>
+            <p>扫码上墙 1 分钟，把你的情绪投到南京路。</p>
+            <button class="cta-btn" onclick="document.getElementById('mainSections').scrollIntoView({ behavior: 'smooth' })"><span>开始体验 →</span></button>
+        </div>
+
+        <!-- 数据看板 -->
+        <div class="status-card" id="statusCard">
+            <div class="status-header">
+                <h2 style="color: white; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);">数据看板</h2>
+                <div class="congestion-control">
+                    <span style="color: white;">拥挤程度：</span>
+                    <button 
+                        class={state.congestion === 'low' ? 'active' : ''}
+                        onclick="setCongestion('low')"
+                    >
+                        低
+                    </button>
+                    <button 
+                        class={state.congestion === 'medium' ? 'active' : ''}
+                        onclick="setCongestion('medium')"
+                    >
+                        中
+                    </button>
+                    <button 
+                        class={state.congestion === 'high' ? 'active' : ''}
+                        onclick="setCongestion('high')"
+                    >
+                        高
+                    </button>
+                </div>
+            </div>
+            <div class="status-grid">
+                <div class="status-item">
+                    <div class="status-icon">📋</div>
+                    <div>
+                        <div class="label">当前队列</div>
+                        <div class="status-value" id="queueCount">3 单</div>
+                    </div>
+                </div>
+                <div class="status-item">
+                    <div class="status-icon">⏱️</div>
+                    <div>
+                        <div class="label">预计等待</div>
+                        <div class="status-value" id="estimatedWait">5 分钟</div>
+                    </div>
+                </div>
+                <div class="status-item">
+                    <div class="status-icon">⏰</div>
+                    <div>
+                        <div class="label">下一次播放</div>
+                        <div class="status-value" id="nextPlayTime">14:30</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 两大入口 -->
+        <div class="entrances" id="entrancesSection">
+            <h2 class="section-title" style="color: white; text-shadow: 0 2px 20px rgba(0, 0, 0, 0.3);">两大入口</h2>
+            <div class="entrance-grid" style="grid-template-columns: repeat(2, 1fr); max-width: 900px; margin: 0 auto;">
+                <div class="entrance-card" onclick="showPathType('instant')" style="background: linear-gradient(135deg, rgba(255, 107, 107, 0.3) 0%, rgba(255, 159, 64, 0.3) 100%);">
+                    <div class="entrance-icon">⚡</div>
+                    <h3>点亮大屏</h3>
+                    <p>即可下单还要等多久？首屏弹窗告诉你</p>
+                    <div class="core-mech" style="margin-top: 15px;">核心：预计等待/下一次播放/队列锁位</div>
+                </div>
+                <div class="entrance-card" onclick="showPathType('activity')" style="background: linear-gradient(135deg, rgba(82, 196, 26, 0.3) 0%, rgba(24, 144, 255, 0.3) 100%);">
+                    <div class="entrance-icon">🎯</div>
+                    <h3>趣味玩法</h3>
+                    <p>线上线下联动玩法：任务/捉迷藏/兑奖，带动传播与转化</p>
+                    <div class="core-mech" style="margin-top: 15px;">核心机制：活动驱动+领奖+导流下单</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 趣味玩法页面 -->
+        <div class="fun-page" id="funPage">
+            <button class="back-btn" onclick="showHome()">← 返回首页</button>
+            
+            <!-- A. TitleBar -->
+            <div class="lightup-title-bar">
+                <h1>趣味玩法</h1>
+                <p class="subtitle">参与互动获得奖励，并引导完成内容制作与展示下单</p>
+            </div>
+
+            <!-- B. FunKPIBoard -->
+            <div class="fun-kpi-board" id="funKpiBoard">
+                <div class="fun-kpi-card">
+                    <div class="title">今日玩法</div>
+                    <div class="value" id="activeModeLabel">大屏打卡</div>
+                </div>
+                <div class="fun-kpi-card">
+                    <div class="title">可得奖励</div>
+                    <div class="value" id="rewardBrief">纪念凭证</div>
+                </div>
+                <div class="fun-kpi-card">
+                    <div class="title">参与进度</div>
+                    <div class="value" id="taskProgress">未开始</div>
+                </div>
+            </div>
+
+            <!-- B右侧操作按钮 -->
+            <div class="kpi-actions" style="margin-bottom: 30px;">
+                <button class="kpi-action-btn" onclick="showFunRulesModal()">玩法规则</button>
+                <button class="kpi-action-btn" onclick="showRewardExplainModal()">奖励说明</button>
+                <button class="kpi-action-btn" onclick="showContentPolicyModal()">内容规范与审核</button>
+            </div>
+
+            <!-- C. ModeTabs -->
+            <div class="mode-tabs">
+                <button class="mode-tab active" id="tabCheckin" onclick="switchMode('checkin')">大屏打卡</button>
+                <button class="mode-tab" id="tabHideSeek" onclick="switchMode('hide_seek')">捉迷藏挑战</button>
+            </div>
+
+            <!-- D. StepGuide -->
+            <div class="three-step-guide" id="stepGuide">
+                <h3>参与步骤</h3>
+                <div class="steps" id="stepsContent">
+                    <!-- 步骤内容将动态生成 -->
+                </div>
+            </div>
+
+            <!-- E. ActionPanel -->
+            <div id="actionPanel">
+                <!-- 大屏打卡模式 -->
+                <div class="create-panel active" id="checkinPanel">
+                    <h2 style="margin-bottom: 20px;">大屏打卡</h2>
+                    <div class="form-group">
+                        <label>打卡主题选择</label>
+                        <select id="checkinTheme" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px;">
+                            <option>城市</option>
+                            <option>地标</option>
+                            <option>旅行</option>
+                            <option>节日</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>文案输入（可选）</label>
+                        <textarea id="checkinText" placeholder="请输入打卡文案"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>照片上传（可选）</label>
+                        <input type="file" id="checkinPhoto" />
+                        <p style="font-size: 12px; color: #999; margin-top: 5px;">Demo 占位</p>
+                    </div>
+                    <div style="display: flex; gap: 15px;">
+                        <button class="secondary-btn" onclick="previewCheckin()">生成打卡预览</button>
+                        <button class="primary-btn" onclick="completeCheckin()" style="flex: 1;">完成打卡</button>
+                    </div>
+                </div>
+
+                <!-- 捉迷藏挑战模式 -->
+                <div class="create-panel" id="hideSeekPanel" style="display: none;">
+                    <h2 style="margin-bottom: 20px;">捉迷藏挑战</h2>
+                    <div class="clue-card">
+                        <h3>线索提示</h3>
+                        <p id="clueText">根据大屏提示，找到指定点位并扫码验证。线索：在南京路步行街的某个标志性建筑附近寻找二维码标识（Demo）</p>
+                    </div>
+                    <div style="display: flex; gap: 15px;">
+                        <button class="primary-btn" onclick="startVerify()" style="flex: 1;">开始验证</button>
+                        <button class="primary-btn" onclick="completeHideSeek()" id="completeHideSeekBtn" style="flex: 1; display: none;">完成挑战</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- F. RewardPanel -->
+            <div class="reward-panel" id="rewardPanel">
+                <h2 style="margin-bottom: 20px;">奖励已解锁</h2>
+                <div style="margin-bottom: 20px;">
+                    <p style="font-size: 18px; margin-bottom: 10px;">奖励类型：<strong id="rewardType">纪念凭证</strong></p>
+                    <p style="font-size: 14px; color: #666;" id="rewardDesc">可用于分享的纪念凭证（Demo）</p>
+                </div>
+                <div style="display: flex; gap: 15px; justify-content: center;">
+                    <button class="primary-btn" onclick="useReward()">立即使用奖励</button>
+                    <button class="secondary-btn" onclick="showRewardExplainModal()">查看奖励详情</button>
+                </div>
+            </div>
+
+            <!-- G. OrderBridgePanel -->
+            <div class="order-bridge-panel" id="orderBridgePanel">
+                <h2 style="margin-bottom: 20px;">引导下单</h2>
+                <div class="order-bridge-kpi">
+                    <div class="kpi-item">
+                        <div class="kpi-label">预计等待</div>
+                        <div class="kpi-value" id="bridgeWaitMinutes">5 分钟</div>
+                    </div>
+                    <div class="kpi-item">
+                        <div class="kpi-label">下一次播出</div>
+                        <div class="kpi-value" id="bridgeNextPlay">16:16</div>
+                    </div>
+                    <div class="kpi-item">
+                        <div class="kpi-label">当前队列</div>
+                        <div class="kpi-value" id="bridgeQueueAhead">6 单</div>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 15px; justify-content: center; margin-bottom: 15px;">
+                    <button class="primary-btn" onclick="startFunCreate()">开始制作</button>
+                    <button class="secondary-btn" onclick="switchToBooking()">切换为预约</button>
+                </div>
+                <div style="text-align: center;">
+                    <button class="kpi-action-btn" onclick="showWaitTimeModal()">等待时间说明</button>
+                </div>
+            </div>
+
+            <!-- H. CreatePanel（复用，但带奖励标识） -->
+            <div class="create-panel" id="funCreatePanel" style="display: none;">
+                <h2 style="margin-bottom: 20px;">内容制作</h2>
+                <div style="background: #f6ffed; border: 1px solid #b7eb8f; border-radius: 8px; padding: 15px; margin-bottom: 20px;">
+                    <p style="margin: 0; color: #52c41a;">已应用奖励：<strong id="appliedReward">纪念凭证</strong></p>
+                </div>
+                <div class="form-group">
+                    <label>展示文字</label>
+                    <textarea id="funContentText" placeholder="请输入展示文案（建议 6–40 字）"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>上传图片/视频（可选）</label>
+                    <input type="file" id="funContentFile" />
+                    <p style="font-size: 12px; color: #999; margin-top: 5px;">仅用于演示，可跳过</p>
+                </div>
+                <div class="form-group">
+                    <label>选择模板</label>
+                    <select id="funTemplateSelect" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px;">
+                        <option>默认模板</option>
+                    </select>
+                </div>
+                <div style="display: flex; gap: 15px;">
+                    <button class="secondary-btn" onclick="previewFunContent()">预览效果</button>
+                    <button class="primary-btn" onclick="confirmFunPay()" style="flex: 1;">确认信息并支付（应用奖励）</button>
+                </div>
+            </div>
+
+            <!-- I. QueueAndReminderPanel（复用） -->
+            <div class="queue-panel" id="funQueuePanel" style="display: none;">
+                <h2 style="margin-bottom: 20px;">排队与提醒</h2>
+                <div style="background: #fff7e6; border: 1px solid #ffd591; border-radius: 8px; padding: 10px; margin-bottom: 15px; text-align: center;">
+                    <span style="color: #fa8c16;">奖励已使用</span>
+                </div>
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <div style="font-size: 14px; color: #666; margin-bottom: 10px;">当前排队位置：<span id="funQueuePosition">6</span></div>
+                    <div class="countdown" id="funCountdown">05:00</div>
+                    <div style="font-size: 14px; color: #666;">距离预计播出时间</div>
+                </div>
+                <button class="primary-btn" onclick="enableReminder()" style="width: 100%; margin-bottom: 15px;">开启提醒</button>
+                <p style="font-size: 14px; color: #666; text-align: center;">建议提前到指定位置准备拍摄（Demo 文案）</p>
+            </div>
+
+            <!-- J. ProofAndSharePanel（复用，带趣味玩法标签） -->
+            <div class="proof-panel" id="funProofPanel" style="display: none;">
+                <h2 style="margin-bottom: 20px;">回执与分享</h2>
+                <div style="background: #fff7e6; border: 1px solid #ffd591; border-radius: 8px; padding: 10px; margin-bottom: 15px; text-align: center;">
+                    <span style="color: #fa8c16;">趣味玩法参与凭证</span>
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <p><strong>播出时间：</strong><span id="funPlayTime">2024-01-01 16:16</span></p>
+                    <p><strong>地点：</strong>南京路大屏</p>
+                    <p><strong>内容摘要：</strong><span id="funContentSummary">示例内容</span></p>
+                </div>
+                <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                    <button class="primary-btn" onclick="generateCard()">生成纪念卡</button>
+                    <button class="secondary-btn" onclick="shareContent()">一键分享</button>
+                    <button class="secondary-btn" onclick="copyLink()">复制链接</button>
+                </div>
+            </div>
+
+            <!-- K. PolicyAccordion -->
+            <div class="policy-accordion">
+                <div class="accordion-header" onclick="toggleFunAccordion()">
+                    <span>规则与说明</span>
+                    <span id="funAccordionIcon">▼</span>
+                </div>
+                <div class="accordion-content" id="funAccordionContent">
+                    <h4 style="margin-bottom: 10px;">玩法规则摘要</h4>
+                    <p style="font-size: 14px; color: #666; margin-bottom: 15px;">参与条件、步骤、注意事项（Demo）</p>
+                    <h4 style="margin-bottom: 10px;">奖励使用说明摘要</h4>
+                    <p style="font-size: 14px; color: #666; margin-bottom: 15px;">奖励类型、使用方式、适用范围（Demo）</p>
+                    <h4 style="margin-bottom: 10px;">内容规范摘要</h4>
+                    <p style="font-size: 14px; color: #666;">禁止违法违规、政治敏感等内容</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 趣味玩法弹窗 -->
+        <div class="modal-overlay" id="funRulesModal" onclick="closeModal('funRulesModal')">
+            <div class="modal-content" onclick="event.stopPropagation()">
+                <div class="modal-header">
+                    <h3>玩法规则</h3>
+                    <button class="close-btn" onclick="closeModal('funRulesModal')">×</button>
+                </div>
+                <div>
+                    <h4>参与条件</h4>
+                    <p>所有用户均可参与（Demo）</p>
+                    <h4 style="margin-top: 15px;">步骤</h4>
+                    <p>按照页面提示完成相应步骤</p>
+                    <h4 style="margin-top: 15px;">注意事项</h4>
+                    <p>请遵守内容规范，完成参与后可获得奖励（Demo）</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-overlay" id="rewardExplainModal" onclick="closeModal('rewardExplainModal')">
+            <div class="modal-content" onclick="event.stopPropagation()">
+                <div class="modal-header">
+                    <h3>奖励说明</h3>
+                    <button class="close-btn" onclick="closeModal('rewardExplainModal')">×</button>
+                </div>
+                <div>
+                    <h4>奖励类型</h4>
+                    <ul>
+                        <li>数字专属徽记（可抵扣一定展示金额/秒数）</li>
+                        <li>秒数抵扣（例如抵扣 15 秒/30 秒）</li>
+                        <li>纪念凭证（用于分享）</li>
+                    </ul>
+                    <h4 style="margin-top: 15px;">使用方式</h4>
+                    <p>在内容制作与支付时自动应用奖励（Demo）</p>
+                    <h4 style="margin-top: 15px;">适用范围</h4>
+                    <p>适用于现场点亮大屏功能（Demo）</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 路径展示区域 -->
+        <div class="paths-section" id="pathsSection">
+            <button class="back-btn" onclick="showHome()">← 返回首页</button>
+            <h2 class="section-title" id="pathsTitle">产品功能地图</h2>
+            <div class="path-list" id="pathList">
+                <!-- 路径列表将动态生成 -->
+            </div>
+        </div>
+
+        <!-- 现场点亮页面 -->
+        <div class="lightup-page" id="lightupPage">
+            <button class="back-btn" onclick="showHome()">← 返回首页</button>
+            
+            <!-- A. TitleBar -->
+            <div class="lightup-title-bar">
+                <h1>点亮南京路：互动展示体验</h1>
+                <p class="subtitle">显示预计等待与下一次播出时间，选择玩法后完成内容制作与下单</p>
+            </div>
+
+            <!-- B. TopKPIBoard -->
+            <div class="kpi-board" id="kpiBoard">
+                <div class="kpi-card">
+                    <div class="title">预计等待</div>
+                    <div class="value" id="waitMinutes">5 分钟</div>
+                    <div class="desc" id="waitDesc">预计 <span id="nextPlayTime1">16:16</span> 进入播出队列</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="title">下一次播出</div>
+                    <div class="value" id="nextPlayTime2">16:16</div>
+                    <div class="desc" id="playDesc">可在支付后锁定位置</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="title">当前队列</div>
+                    <div class="value" id="queueAhead">6 单</div>
+                    <div class="desc">队列长度随现场拥挤程度变化（Demo）</div>
+                </div>
+            </div>
+
+            <!-- C. TopKPIActionButtons -->
+            <div class="kpi-actions">
+                <button class="kpi-action-btn" onclick="showWaitTimeModal()">等待时间说明</button>
+                <button class="kpi-action-btn" onclick="showContentPolicyModal()">内容规范与审核</button>
+                <button class="kpi-action-btn" onclick="switchToBooking()">切换为预约</button>
+                <div style="margin-left: auto; display: flex; align-items: center; gap: 10px;">
+                    <span style="font-size: 14px; color: #666;">拥挤程度：</span>
+                    <button class="kpi-action-btn" onclick="setLightupCongestion('low')" id="congestionLow">低</button>
+                    <button class="kpi-action-btn" onclick="setLightupCongestion('mid')" id="congestionMid">中</button>
+                    <button class="kpi-action-btn" onclick="setLightupCongestion('high')" id="congestionHigh">高</button>
+                </div>
+            </div>
+
+            <!-- D. PrimaryActions -->
+            <div class="primary-actions">
+                <button class="primary-btn" onclick="startCreate()">开始制作</button>
+                <button class="secondary-btn" onclick="scrollToExamples()">查看示例</button>
+                <a href="#" onclick="switchToBooking()" style="color: #666; text-decoration: none; line-height: 48px;">不想等待，切换为预约</a>
+            </div>
+
+            <!-- E. PlayModeGallery -->
+            <div class="play-mode-gallery">
+                <h2 class="section-title">玩法选择</h2>
+                <div class="play-mode-grid">
+                    <div class="play-mode-card" onclick="selectPlayMode('love')">
+                        <h3>表白与纪念</h3>
+                        <p>适用于纪念日、生日、重要时刻表达</p>
+                        <button class="secondary-btn" style="width: 100%;">选择玩法</button>
+                    </div>
+                    <div class="play-mode-card" onclick="selectPlayMode('support')">
+                        <h3>支持与应援</h3>
+                        <p>适用于为喜欢的人或团队进行应援展示</p>
+                        <button class="secondary-btn" style="width: 100%;">选择玩法</button>
+                    </div>
+                    <div class="play-mode-card" onclick="selectPlayMode('travel')">
+                        <h3>旅行与打卡</h3>
+                        <p>提供地标水印与双语文案模板（Demo）</p>
+                        <button class="secondary-btn" style="width: 100%;">选择玩法</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- F. ThreeStepGuide -->
+            <div class="three-step-guide">
+                <h3>使用流程</h3>
+                <div class="steps">
+                    <div class="step-item">
+                        <div class="step-number">1</div>
+                        <div>选择玩法</div>
+                    </div>
+                    <div class="step-item">
+                        <div class="step-number">2</div>
+                        <div>填写文案或上传素材</div>
+                    </div>
+                    <div class="step-item">
+                        <div class="step-number">3</div>
+                        <div>确认播出信息并支付锁位</div>
+                    </div>
+                </div>
+                <p style="margin-top: 20px; font-size: 14px; color: #666; text-align: center;">未支付不占位；支付后锁定队列位置（Demo）</p>
+            </div>
+
+            <!-- H. CreatePanel -->
+            <div class="create-panel" id="createPanel">
+                <h2 style="margin-bottom: 20px;">内容制作</h2>
+                <div class="form-group">
+                    <label>展示文字</label>
+                    <textarea id="contentText" placeholder="请输入展示文案（建议 6–40 字）"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>上传图片/视频（可选）</label>
+                    <input type="file" id="contentFile" />
+                    <p style="font-size: 12px; color: #999; margin-top: 5px;">仅用于演示，可跳过</p>
+                </div>
+                <div class="form-group">
+                    <label>选择模板</label>
+                    <select id="templateSelect" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px;">
+                        <option>默认模板</option>
+                    </select>
+                </div>
+                <div style="display: flex; gap: 15px;">
+                    <button class="secondary-btn" onclick="previewContent()">预览效果</button>
+                    <button class="primary-btn" onclick="confirmAndPay()" style="flex: 1;">确认并支付（锁定位置）</button>
+                </div>
+            </div>
+
+            <!-- I. QueueAndReminderPanel -->
+            <div class="queue-panel" id="queuePanel">
+                <h2 style="margin-bottom: 20px;">排队与提醒</h2>
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <div style="font-size: 14px; color: #666; margin-bottom: 10px;">当前排队位置：<span id="queuePosition">6</span></div>
+                    <div class="countdown" id="countdown">05:00</div>
+                    <div style="font-size: 14px; color: #666;">距离预计播出时间</div>
+                </div>
+                <button class="primary-btn" onclick="enableReminder()" style="width: 100%; margin-bottom: 15px;">开启提醒</button>
+                <p style="font-size: 14px; color: #666; text-align: center;">建议提前到指定位置准备拍摄（Demo 文案）</p>
+            </div>
+
+            <!-- J. ProofAndSharePanel -->
+            <div class="proof-panel" id="proofPanel">
+                <h2 style="margin-bottom: 20px;">回执与分享</h2>
+                <div style="margin-bottom: 20px;">
+                    <p><strong>播出时间：</strong><span id="playTime">2024-01-01 16:16</span></p>
+                    <p><strong>地点：</strong>南京路大屏</p>
+                    <p><strong>内容摘要：</strong><span id="contentSummary">示例内容</span></p>
+                </div>
+                <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                    <button class="primary-btn" onclick="generateCard()">生成纪念卡</button>
+                    <button class="secondary-btn" onclick="shareContent()">一键分享</button>
+                    <button class="secondary-btn" onclick="copyLink()">复制链接</button>
+                </div>
+            </div>
+
+            <!-- K. PolicyAccordion -->
+            <div class="policy-accordion">
+                <div class="accordion-header" onclick="toggleAccordion()">
+                    <span>规则与说明</span>
+                    <span id="accordionIcon">▼</span>
+                </div>
+                <div class="accordion-content" id="accordionContent">
+                    <h4 style="margin-bottom: 10px;">内容规范摘要</h4>
+                    <p style="font-size: 14px; color: #666; margin-bottom: 15px;">禁止违法违规、政治敏感、成人色情、仇恨辱骂、侵权盗版等内容</p>
+                    <h4 style="margin-bottom: 10px;">等待时间估算说明</h4>
+                    <p style="font-size: 14px; color: #666; margin-bottom: 15px;">由排队数量、单条播放时长与审核耗时综合估算，该时间为估算值</p>
+                    <h4 style="margin-bottom: 10px;">退款/退回处理</h4>
+                    <p style="font-size: 14px; color: #666;">未通过审核可修改后再次提交，或按规则退回/取消（Demo 口径）</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 弹窗 -->
+        <div class="modal-overlay" id="waitTimeModal" onclick="closeModal('waitTimeModal')">
+            <div class="modal-content" onclick="event.stopPropagation()">
+                <div class="modal-header">
+                    <h3>等待时间说明</h3>
+                    <button class="close-btn" onclick="closeModal('waitTimeModal')">×</button>
+                </div>
+                <div>
+                    <h4>计算依据</h4>
+                    <p>由排队数量、单条播放时长与审核耗时综合估算</p>
+                    <h4 style="margin-top: 15px;">影响因素</h4>
+                    <ul>
+                        <li>排队数量</li>
+                        <li>播放时长（默认 60 秒，可配置）</li>
+                        <li>审核耗时（默认 1–3 分钟，Demo 可配置）</li>
+                    </ul>
+                    <p style="margin-top: 15px; color: #666;">该时间为估算值；支付后将锁定队列位置</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-overlay" id="contentPolicyModal" onclick="closeModal('contentPolicyModal')">
+            <div class="modal-content" onclick="event.stopPropagation()">
+                <div class="modal-header">
+                    <h3>内容规范与审核规则</h3>
+                    <button class="close-btn" onclick="closeModal('contentPolicyModal')">×</button>
+                </div>
+                <div>
+                    <h4>禁止内容</h4>
+                    <ul>
+                        <li>违法违规</li>
+                        <li>政治敏感</li>
+                        <li>成人色情</li>
+                        <li>仇恨辱骂</li>
+                        <li>侵权盗版</li>
+                        <li>引战挑衅</li>
+                        <li>泄露隐私</li>
+                    </ul>
+                    <h4 style="margin-top: 15px;">审核与处理</h4>
+                    <p>未通过可修改后再次提交；或按 Demo 规则提示"退回/取消"</p>
+                    <h4 style="margin-top: 15px;">风险提示</h4>
+                    <p>为保障现场展示安全，系统可能在必要时中止播出（Demo 说明）</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-overlay" id="previewModal" onclick="closeModal('previewModal')">
+            <div class="modal-content" onclick="event.stopPropagation()">
+                <div class="modal-header">
+                    <h3>预览效果</h3>
+                    <button class="close-btn" onclick="closeModal('previewModal')">×</button>
+                </div>
+                <div style="text-align: center; padding: 40px;">
+                    <div style="background: #f0f0f0; border-radius: 8px; padding: 60px; margin: 20px 0;">
+                        <p style="font-size: 24px;" id="previewText">预览内容将显示在这里</p>
+                    </div>
+                    <p style="color: #666; font-size: 14px;">（Demo 预览效果）</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 路径数据
+        const paths = {
+            instant: [
+                { id: 'p2', title: '路过型用户：现场点亮大屏', desc: '即可下单还要等多久？首屏弹窗告诉你预计等待与下一次播出时间，用户确认后一键生成内容并下单。核心：预计等待/下一次播放/队列锁位' },
+                { id: 'p3', title: '犹豫型用户：即时→预约切换', desc: '即可下单还要等多久？首屏弹窗告诉你预计等待与下一次播出时间，用户确认后一键生成内容并下单。核心：预计等待/下一次播放/队列锁位' },
+                { id: 'p5', title: '游客型用户：轻模板即时', desc: '即可下单还要等多久？首屏弹窗告诉你预计等待与下一次播出时间，用户确认后一键生成内容并下单。核心：预计等待/下一次播放/队列锁位' }
+            ],
+            activity: [
+                { id: 'p4', title: '组织型用户：粉丝应援', desc: '产品机制：众筹名额 + 回执分发，提升参与感与传播价值' },
+                { id: 'p6', title: '活动型用户：城市互动挑战', desc: '产品机制：线上线下联动玩法（任务/捉迷藏/兑奖），带动传播与转化，核心机制包括活动驱动+领奖+导流下单' }
+            ],
+            all: [
+                { id: 'p2', title: '路过型用户：现场点亮大屏', desc: '产品机制：首屏弹窗即时显示预计等待时间与下一次播出时间，用户确认后一键生成内容并下单。核心机制：预计等待/下一次播放/队列锁位。三类用户（路过型/犹豫型/游客型）可互相转化', category: '即时型' },
+                { id: 'p3', title: '犹豫型用户：即时→预约切换', desc: '产品机制：首屏弹窗即时显示预计等待时间与下一次播出时间，用户确认后一键生成内容并下单。核心机制：预计等待/下一次播放/队列锁位。三类用户（路过型/犹豫型/游客型）可互相转化', category: '即时型' },
+                { id: 'p5', title: '游客型用户：轻模板即时', desc: '产品机制：首屏弹窗即时显示预计等待时间与下一次播出时间，用户确认后一键生成内容并下单。核心机制：预计等待/下一次播放/队列锁位。三类用户（路过型/犹豫型/游客型）可互相转化', category: '即时型' },
+                { id: 'p4', title: '组织型用户：粉丝应援', desc: '产品机制：众筹名额 + 回执分发，提升参与感与传播价值', category: '活动型' },
+                { id: 'p6', title: '活动型用户：城市互动挑战', desc: '产品机制：线上线下联动玩法（任务/捉迷藏/兑奖），带动传播与转化，核心机制包括活动驱动+领奖+导流下单', category: '活动型' }
+            ]
+        };
+
+        // 状态数据
+        let state = {
+            queueCount: 3,
+            estimatedWait: 5,
+            nextPlayTime: '14:30',
+            congestion: 'low',
+            // 现场点亮页面状态
+            congestion_level: 'low',
+            queue_ahead: 6,
+            wait_minutes: 5,
+            next_play_time: '16:16',
+            selected_mode: null,
+            locked: false,
+            played: false
+        };
+
+        // 初始化
+        function init() {
+            updateTime();
+            setInterval(updateTime, 1000);
+            // 初始化现场点亮页面拥挤程度按钮
+            if (document.getElementById('congestionLow')) {
+                document.getElementById('congestionLow').classList.add('active');
+            }
+            // 初始化首页拥挤程度按钮
+            if (document.getElementById('homeCongestionLow')) {
+                document.getElementById('homeCongestionLow').classList.add('active');
+            }
+        }
+
+        // 更新时间
+        function updateTime() {
+            const now = new Date();
+            const minutes = now.getMinutes();
+            const nextMinute = minutes + state.estimatedWait;
+            const hours = now.getHours() + Math.floor(nextMinute / 60);
+            const finalMinutes = nextMinute % 60;
+            state.nextPlayTime = `${String(hours % 24).padStart(2, '0')}:${String(finalMinutes).padStart(2, '0')}`;
+            document.getElementById('nextPlayTime').textContent = state.nextPlayTime;
+        }
+
+        // 设置拥挤程度
+        function setCongestion(level) {
+            const queueMap = { low: 3, medium: 8, high: 15 };
+            const waitMap = { low: 5, medium: 12, high: 25 };
+            state.congestion = level;
+            state.queueCount = queueMap[level];
+            state.estimatedWait = waitMap[level];
+            updateDisplay();
+            // 同步更新首页看板
+            updateHomeKPI();
+        }
+
+        // 更新显示
+        function updateDisplay() {
+            document.getElementById('queueCount').textContent = state.queueCount + ' 单';
+            document.getElementById('estimatedWait').textContent = state.estimatedWait + ' 分钟';
+        }
+
+        // 显示路径
+        function showPaths() {
+            document.getElementById('heroSection').style.display = 'none';
+            document.getElementById('statusCard').style.display = 'none';
+            document.getElementById('entrancesSection').style.display = 'none';
+            document.getElementById('pathsSection').classList.add('active');
+            document.getElementById('pathsTitle').textContent = '产品功能覆盖总览';
+            renderPaths(paths.all);
+        }
+
+        // 显示特定类型路径
+        function showPathType(type) {
+            if (type === 'instant') {
+                // 显示现场点亮页面
+                document.getElementById('heroSection').style.display = 'none';
+                document.getElementById('statusCard').style.display = 'none';
+                document.getElementById('entrancesSection').style.display = 'none';
+                document.getElementById('pathsSection').classList.remove('active');
+                document.getElementById('lightupPage').classList.add('active');
+                updateLightupKPI();
+            } else if (type === 'activity') {
+                // 显示趣味玩法页面
+                document.getElementById('heroSection').style.display = 'none';
+                document.getElementById('statusCard').style.display = 'none';
+                document.getElementById('entrancesSection').style.display = 'none';
+                document.getElementById('lightupPage').classList.remove('active');
+                document.getElementById('pathsSection').classList.remove('active');
+                document.getElementById('funPage').classList.add('active');
+                updateFunKPI();
+            } else {
+                // 显示路径列表
+                document.getElementById('heroSection').style.display = 'none';
+                document.getElementById('statusCard').style.display = 'none';
+                document.getElementById('entrancesSection').style.display = 'none';
+                document.getElementById('lightupPage').classList.remove('active');
+                document.getElementById('funPage').classList.remove('active');
+                document.getElementById('pathsSection').classList.add('active');
+                
+                const typeNames = {};
+                document.getElementById('pathsTitle').textContent = typeNames[type] || '产品功能';
+                renderPaths(paths[type] || []);
+            }
+        }
+
+        // 渲染路径列表
+        function renderPaths(pathList) {
+            const listEl = document.getElementById('pathList');
+            listEl.innerHTML = pathList.map(path => `
+                <div class="path-item" onclick="showFlow('${path.id}')">
+                    <h3>${path.title}</h3>
+                    <p style="color: #666; margin-top: 10px;">${path.desc}</p>
+                    ${path.category ? `<span style="display: inline-block; background: #e6f7ff; color: #1890ff; padding: 4px 12px; border-radius: 12px; margin-top: 10px; font-size: 12px;">${path.category}</span>` : ''}
+                </div>
+            `).join('');
+        }
+
+        // 显示首页
+        function showHome() {
+            document.getElementById('heroSection').style.display = 'block';
+            document.getElementById('statusCard').style.display = 'block';
+            document.getElementById('entrancesSection').style.display = 'block';
+            document.getElementById('pathsSection').classList.remove('active');
+            document.getElementById('lightupPage').classList.remove('active');
+            document.getElementById('funPage').classList.remove('active');
+        }
+        
+        // 首页数据看板更新（同步状态）
+        function updateHomeKPI() {
+            // 数据已通过updateDisplay更新，这里只是占位函数
+        }
+        
+        
+        // 初始化首页（已不需要，因为首页只显示看板和入口）
+        function initHome() {
+            // 首页初始化已完成
+        }
+        
+        // 现场点亮页面功能
+        function updateLightupKPI() {
+            const congestionMap = {
+                low: { queue_ahead: 6, wait_minutes: 5 },
+                mid: { queue_ahead: 22, wait_minutes: 12 },
+                high: { queue_ahead: 55, wait_minutes: 25 }
+            };
+            
+            const config = congestionMap[state.congestion_level] || congestionMap.low;
+            state.queue_ahead = config.queue_ahead;
+            state.wait_minutes = config.wait_minutes;
+            
+            const now = new Date();
+            const nextMinute = now.getMinutes() + state.wait_minutes;
+            const hours = now.getHours() + Math.floor(nextMinute / 60);
+            const finalMinutes = nextMinute % 60;
+            state.next_play_time = `${String(hours % 24).padStart(2, '0')}:${String(finalMinutes).padStart(2, '0')}`;
+            
+            document.getElementById('waitMinutes').textContent = state.wait_minutes + ' 分钟';
+            document.getElementById('nextPlayTime1').textContent = state.next_play_time;
+            document.getElementById('nextPlayTime2').textContent = state.next_play_time;
+            document.getElementById('queueAhead').textContent = state.queue_ahead + ' 单';
+            
+            if (state.locked) {
+                document.getElementById('playDesc').textContent = '已锁定队列位置';
+            }
+        }
+        
+        function showWaitTimeModal() {
+            document.getElementById('waitTimeModal').classList.add('active');
+        }
+        
+        function showContentPolicyModal() {
+            document.getElementById('contentPolicyModal').classList.add('active');
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+        
+        function switchToBooking() {
+            alert('跳转至预约页面（Demo）');
+        }
+        
+        function startCreate() {
+            document.getElementById('createPanel').classList.add('active');
+            document.getElementById('createPanel').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function scrollToExamples() {
+            alert('滚动至示例区域（Demo）');
+        }
+        
+        function selectPlayMode(mode) {
+            state.selected_mode = mode;
+            // 在现场点亮页面
+            document.getElementById('createPanel').classList.add('active');
+            document.getElementById('createPanel').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function previewContent() {
+            const text = document.getElementById('contentText').value || '预览内容将显示在这里';
+            document.getElementById('previewText').textContent = text;
+            document.getElementById('previewModal').classList.add('active');
+        }
+        
+        function confirmAndPay() {
+            const text = document.getElementById('contentText').value;
+            if (!text || text.length < 2) {
+                alert('请输入展示文案（2-60字）');
+                return;
+            }
+            if (text.length > 60) {
+                alert('文案长度不能超过60字');
+                return;
+            }
+            
+            state.locked = true;
+            document.getElementById('createPanel').classList.remove('active');
+            document.getElementById('queuePanel').classList.add('active');
+            document.getElementById('queuePanel').scrollIntoView({ behavior: 'smooth' });
+            updateLightupKPI();
+            startCountdown();
+        }
+        
+        function startCountdown() {
+            let seconds = state.wait_minutes * 60;
+            const countdownEl = document.getElementById('countdown');
+            const interval = setInterval(() => {
+                seconds--;
+                if (seconds <= 0) {
+                    clearInterval(interval);
+                    state.played = true;
+                    document.getElementById('queuePanel').classList.remove('active');
+                    document.getElementById('proofPanel').classList.add('active');
+                    document.getElementById('contentSummary').textContent = document.getElementById('contentText').value;
+                    document.getElementById('playTime').textContent = new Date().toLocaleString('zh-CN');
+                } else {
+                    const mins = Math.floor(seconds / 60);
+                    const secs = seconds % 60;
+                    countdownEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+                }
+            }, 1000);
+        }
+        
+        function enableReminder() {
+            alert('提醒已开启（Demo）\n将在播出前 2 分钟提醒');
+        }
+        
+        function generateCard() {
+            alert('纪念卡已生成（Demo）');
+        }
+        
+        function shareContent() {
+            alert('分享链接已复制（Demo）');
+        }
+        
+        function copyLink() {
+            navigator.clipboard.writeText('https://demo.example.com/share/123');
+            alert('链接已复制');
+        }
+        
+        function toggleAccordion() {
+            const content = document.getElementById('accordionContent');
+            const icon = document.getElementById('accordionIcon');
+            content.classList.toggle('active');
+            icon.textContent = content.classList.contains('active') ? '▲' : '▼';
+        }
+        
+        // 拥挤程度切换（现场点亮页面）
+        function setLightupCongestion(level) {
+            state.congestion_level = level;
+            // 更新按钮状态
+            document.getElementById('congestionLow').classList.remove('active');
+            document.getElementById('congestionMid').classList.remove('active');
+            document.getElementById('congestionHigh').classList.remove('active');
+            document.getElementById('congestion' + level.charAt(0).toUpperCase() + level.slice(1)).classList.add('active');
+            updateLightupKPI();
+        }
+        
+        // 趣味玩法页面功能
+        let funState = {
+            active_mode: 'checkin',
+            task_completed: false,
+            verified: false,
+            reward_type: '凭证',
+            reward_value: '纪念凭证',
+            congestion_level: 'low',
+            queue_ahead: 6,
+            wait_minutes: 5,
+            next_play_time: '16:16',
+            locked: false,
+            played: false
+        };
+        
+        function updateFunKPI() {
+            const modeLabels = {
+                checkin: '大屏打卡',
+                hide_seek: '捉迷藏挑战'
+            };
+            const rewardMap = {
+                checkin: '纪念凭证',
+                hide_seek: '数字专属徽记'
+            };
+            
+            document.getElementById('activeModeLabel').textContent = modeLabels[funState.active_mode];
+            document.getElementById('rewardBrief').textContent = rewardMap[funState.active_mode];
+            
+            if (funState.task_completed) {
+                document.getElementById('taskProgress').textContent = '已完成';
+            } else if (funState.verified && funState.active_mode === 'hide_seek') {
+                document.getElementById('taskProgress').textContent = '进行中';
+            } else {
+                document.getElementById('taskProgress').textContent = '未开始';
+            }
+        }
+        
+        function switchMode(mode) {
+            funState.active_mode = mode;
+            funState.task_completed = false;
+            funState.verified = false;
+            
+            // 更新Tab状态
+            document.getElementById('tabCheckin').classList.toggle('active', mode === 'checkin');
+            document.getElementById('tabHideSeek').classList.toggle('active', mode === 'hide_seek');
+            
+            // 显示/隐藏面板
+            document.getElementById('checkinPanel').style.display = mode === 'checkin' ? 'block' : 'none';
+            document.getElementById('hideSeekPanel').style.display = mode === 'hide_seek' ? 'block' : 'none';
+            
+            // 更新步骤
+            updateSteps();
+            updateFunKPI();
+            
+            // 隐藏奖励和下单面板
+            document.getElementById('rewardPanel').classList.remove('active');
+            document.getElementById('orderBridgePanel').classList.remove('active');
+        }
+        
+        function updateSteps() {
+            const stepsEl = document.getElementById('stepsContent');
+            if (funState.active_mode === 'checkin') {
+                stepsEl.innerHTML = `
+                    <div class="step-item">
+                        <div class="step-number">1</div>
+                        <div>选择打卡模板</div>
+                    </div>
+                    <div class="step-item">
+                        <div class="step-number">2</div>
+                        <div>填写文案/上传照片（可选）</div>
+                    </div>
+                    <div class="step-item">
+                        <div class="step-number">3</div>
+                        <div>完成参与并领取纪念凭证（Demo）</div>
+                    </div>
+                `;
+            } else {
+                stepsEl.innerHTML = `
+                    <div class="step-item">
+                        <div class="step-number">1</div>
+                        <div>获取线索（大屏提示/页面提示，Demo）</div>
+                    </div>
+                    <div class="step-item">
+                        <div class="step-number">2</div>
+                        <div>到达点位并扫码验证（Demo）</div>
+                    </div>
+                    <div class="step-item">
+                        <div class="step-number">3</div>
+                        <div>完成核销并领取奖励（Demo）</div>
+                    </div>
+                    <div class="step-item">
+                        <div class="step-number">4</div>
+                        <div>获取专属徽记</div>
+                    </div>
+                `;
+            }
+        }
+        
+        function completeCheckin() {
+            funState.task_completed = true;
+            updateFunKPI();
+            document.getElementById('rewardPanel').classList.add('active');
+            document.getElementById('rewardType').textContent = '纪念凭证';
+            document.getElementById('rewardDesc').textContent = '可用于分享的纪念凭证（Demo）';
+            document.getElementById('appliedReward').textContent = '纪念凭证';
+            document.getElementById('rewardPanel').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function previewCheckin() {
+            const text = document.getElementById('checkinText').value || '打卡预览内容';
+            document.getElementById('previewText').textContent = text;
+            document.getElementById('previewModal').classList.add('active');
+        }
+        
+        function startVerify() {
+            alert('已验证（Demo）');
+            funState.verified = true;
+            document.getElementById('completeHideSeekBtn').style.display = 'block';
+            updateFunKPI();
+        }
+        
+        function completeHideSeek() {
+            funState.task_completed = true;
+            updateFunKPI();
+            document.getElementById('rewardPanel').classList.add('active');
+            document.getElementById('rewardType').textContent = '数字专属徽记';
+            document.getElementById('rewardDesc').textContent = '可抵扣一定展示金额/秒数（Demo）';
+            document.getElementById('appliedReward').textContent = '数字专属徽记';
+            document.getElementById('rewardPanel').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function useReward() {
+            document.getElementById('rewardPanel').classList.remove('active');
+            document.getElementById('orderBridgePanel').classList.add('active');
+            updateOrderBridgeKPI();
+            document.getElementById('orderBridgePanel').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function updateOrderBridgeKPI() {
+            const congestionMap = {
+                low: { queue_ahead: 6, wait_minutes: 5 },
+                mid: { queue_ahead: 22, wait_minutes: 12 },
+                high: { queue_ahead: 55, wait_minutes: 25 }
+            };
+            
+            const config = congestionMap[funState.congestion_level] || congestionMap.low;
+            funState.queue_ahead = config.queue_ahead;
+            funState.wait_minutes = config.wait_minutes;
+            
+            const now = new Date();
+            const nextMinute = now.getMinutes() + funState.wait_minutes;
+            const hours = now.getHours() + Math.floor(nextMinute / 60);
+            const finalMinutes = nextMinute % 60;
+            funState.next_play_time = `${String(hours % 24).padStart(2, '0')}:${String(finalMinutes).padStart(2, '0')}`;
+            
+            document.getElementById('bridgeWaitMinutes').textContent = funState.wait_minutes + ' 分钟';
+            document.getElementById('bridgeNextPlay').textContent = funState.next_play_time;
+            document.getElementById('bridgeQueueAhead').textContent = funState.queue_ahead + ' 单';
+        }
+        
+        function startFunCreate() {
+            document.getElementById('orderBridgePanel').classList.remove('active');
+            document.getElementById('funCreatePanel').style.display = 'block';
+            document.getElementById('funCreatePanel').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function previewFunContent() {
+            const text = document.getElementById('funContentText').value || '预览内容将显示在这里';
+            document.getElementById('previewText').textContent = text;
+            document.getElementById('previewModal').classList.add('active');
+        }
+        
+        function confirmFunPay() {
+            const text = document.getElementById('funContentText').value;
+            if (!text || text.length < 2) {
+                alert('请输入展示文案（2-60字）');
+                return;
+            }
+            if (text.length > 60) {
+                alert('文案长度不能超过60字');
+                return;
+            }
+            
+            funState.locked = true;
+            document.getElementById('funCreatePanel').style.display = 'none';
+            document.getElementById('funQueuePanel').style.display = 'block';
+            document.getElementById('funQueuePanel').scrollIntoView({ behavior: 'smooth' });
+            startFunCountdown();
+        }
+        
+        function startFunCountdown() {
+            let seconds = funState.wait_minutes * 60;
+            const countdownEl = document.getElementById('funCountdown');
+            const interval = setInterval(() => {
+                seconds--;
+                if (seconds <= 0) {
+                    clearInterval(interval);
+                    funState.played = true;
+                    document.getElementById('funQueuePanel').style.display = 'none';
+                    document.getElementById('funProofPanel').style.display = 'block';
+                    document.getElementById('funContentSummary').textContent = document.getElementById('funContentText').value;
+                    document.getElementById('funPlayTime').textContent = new Date().toLocaleString('zh-CN');
+                } else {
+                    const mins = Math.floor(seconds / 60);
+                    const secs = seconds % 60;
+                    countdownEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+                }
+            }, 1000);
+        }
+        
+        function showFunRulesModal() {
+            document.getElementById('funRulesModal').classList.add('active');
+        }
+        
+        function showRewardExplainModal() {
+            document.getElementById('rewardExplainModal').classList.add('active');
+        }
+        
+        function toggleFunAccordion() {
+            const content = document.getElementById('funAccordionContent');
+            const icon = document.getElementById('funAccordionIcon');
+            content.classList.toggle('active');
+            icon.textContent = content.classList.contains('active') ? '▲' : '▼';
+        }
+        
+        // 初始化趣味玩法页面
+        function initFunPage() {
+            updateSteps();
+            updateFunKPI();
+        }
+
+        // 显示流程图（待实现）
+        function showFlow(pathId) {
+            alert('流程图功能将在下一阶段实现，功能ID: ' + pathId);
+        }
+
+        // 页面加载时初始化
+        init();
+        initFunPage();
+        initHome();
+    </script>
+</body>
+</html>
