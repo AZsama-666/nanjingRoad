@@ -108,11 +108,33 @@
             letter-spacing: 1px;
         }
         
-        .hero p {
-            font-size: 22px;
-            margin-bottom: 50px;
-            opacity: 0.9;
+        .tagline-carousel {
+            position: relative;
+            height: 60px;
+            margin: 30px 0 50px;
+            overflow: hidden;
+        }
+        
+        .tagline-item {
+            position: absolute;
+            width: 100%;
+            font-size: 24px;
             font-weight: 300;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            text-shadow: 0 2px 20px rgba(0, 0, 0, 0.3);
+            letter-spacing: 2px;
+        }
+        
+        .tagline-item.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .tagline-item.fade-out {
+            opacity: 0;
+            transform: translateY(-20px);
         }
         
         /* 宣传语滚屏效果 */
@@ -1450,7 +1472,7 @@
                 </div>
                 <div style="margin-bottom: 20px;">
                     <p><strong>播出时间：</strong><span id="funPlayTime">2024-01-01 16:16</span></p>
-                    <p><strong>地点：</strong>南京路大屏</p>
+                    <p><strong>地点：</strong>玛薯宇宙</p>
                     <p><strong>内容摘要：</strong><span id="funContentSummary">示例内容</span></p>
                 </div>
                 <div style="display: flex; gap: 15px; flex-wrap: wrap;">
@@ -1657,7 +1679,7 @@
                 <h2 style="margin-bottom: 20px;">回执与分享</h2>
                 <div style="margin-bottom: 20px;">
                     <p><strong>播出时间：</strong><span id="playTime">2024-01-01 16:16</span></p>
-                    <p><strong>地点：</strong>南京路大屏</p>
+                    <p><strong>地点：</strong>玛薯宇宙</p>
                     <p><strong>内容摘要：</strong><span id="contentSummary">示例内容</span></p>
                 </div>
                 <div style="display: flex; gap: 15px; flex-wrap: wrap;">
@@ -1783,10 +1805,41 @@
             played: false
         };
 
+        // 宣传语滚屏切换
+        function initTaglineCarousel() {
+            const items = document.querySelectorAll('.tagline-item');
+            if (items.length === 0) return;
+            
+            let currentIndex = 0;
+            
+            function switchTagline() {
+                // 移除当前active
+                items[currentIndex].classList.remove('active');
+                items[currentIndex].classList.add('fade-out');
+                
+                // 切换到下一个
+                currentIndex = (currentIndex + 1) % items.length;
+                
+                // 重置所有item状态
+                items.forEach((item, index) => {
+                    item.classList.remove('active', 'fade-out');
+                    if (index === currentIndex) {
+                        setTimeout(() => {
+                            item.classList.add('active');
+                        }, 50);
+                    }
+                });
+            }
+            
+            // 每3秒切换一次
+            setInterval(switchTagline, 3000);
+        }
+        
         // 初始化
         function init() {
             updateTime();
             setInterval(updateTime, 1000);
+            initTaglineCarousel();
             // 初始化现场点亮页面拥挤程度按钮
             if (document.getElementById('congestionLow')) {
                 document.getElementById('congestionLow').classList.add('active');
